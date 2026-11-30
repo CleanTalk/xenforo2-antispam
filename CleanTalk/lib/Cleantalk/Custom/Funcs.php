@@ -30,6 +30,34 @@ use Cleantalk\Common\Mloader\Mloader;
 
 class Funcs
 {
+    const CRON_LOCK_WAIT_TIMEOUT = 2;
+    const MYSQL_ER_LOCK_WAIT_TIMEOUT = 1205;
+    const MYSQL_ER_LOCK_DEADLOCK = 1213;
+
+    /**
+     * Sets the session innodb_lock_wait_timeout.
+     *
+     * @param int|null $timeout
+     *
+     * @return int|null Previous value, null if it could not be changed
+     */
+    private static function setDbLockWaitTimeout($timeout)
+    {
+        if ( $timeout === null ) {
+            return null;
+        }
+
+        try {
+            $db = \XF::db();
+            $previous = $db->fetchOne('SELECT @@SESSION.innodb_lock_wait_timeout');
+            $db->query('SET SESSION innodb_lock_wait_timeout = ' . (int)$timeout);
+        } catch ( \Exception $e ) {
+            return null;
+        }
+
+        return $previous === false ? null : (int)$previous;
+    }
+
     public static function getXF()
     {
         if ( !\XF::app() ) {
@@ -55,28 +83,42 @@ class Funcs
     {
         /** @var \Cleantalk\Common\RemoteCalls\RemoteCalls $rc_class */
         $rc_class = Mloader::get('RemoteCalls');
-        // Cron
-        /** @var \Cleantalk\Common\Cron\Cron $cron_class */
-        $cron_class = Mloader::get('Cron');
-        $cron = new $cron_class();
-        $cron_option_name = $cron->getCronOptionName();
-        $storage = new \Cleantalk\Custom\StorageHandler\StorageHandler();
-        $cron_option = $storage->getSetting($cron_option_name);
-        // Old 2.x format stored {last_start, tasks}. Reset to the current task list.
-        if ( empty($cron_option) || isset($cron_option['tasks']) ) {
-            $cron->saveTasks($cron->getDefaultTasks());
-        } elseif ( empty($cron_option['notice_paid_till']) ) {
-            $cron->addTask('notice_paid_till', APBCT_CRON_HANDLER__LICENSE_NOTICE, 86400, time() + 60);
-        } elseif ( isset($cron_option['notice_paid_till']['period']) && (int)$cron_option['notice_paid_till']['period'] !== 86400 ) {
-            $cron->updateTask(
-                'notice_paid_till',
-                APBCT_CRON_HANDLER__LICENSE_NOTICE,
-                86400,
-                $cron_option['notice_paid_till']['next_call'],
-                isset($cron_option['notice_paid_till']['params']) ? $cron_option['notice_paid_till']['params'] : array()
-            );
+
+        // The cron bookkeeping runs on every visitor request: never let it wait the full
+        // innodb_lock_wait_timeout on its xf_option rows, skip this run instead.
+        $default_lock_wait_timeout = self::setDbLockWaitTimeout(self::CRON_LOCK_WAIT_TIMEOUT);
+        try {
+            // Cron
+            /** @var \Cleantalk\Common\Cron\Cron $cron_class */
+            $cron_class = Mloader::get('Cron');
+            $cron = new $cron_class();
+            $cron_option_name = $cron->getCronOptionName();
+            $storage = new \Cleantalk\Custom\StorageHandler\StorageHandler();
+            $cron_option = $storage->getSetting($cron_option_name);
+            // Old 2.x format stored {last_start, tasks}. Reset to the current task list.
+            if ( empty($cron_option) || isset($cron_option['tasks']) ) {
+                $cron->saveTasks($cron->getDefaultTasks());
+            } elseif ( empty($cron_option['notice_paid_till']) ) {
+                $cron->addTask('notice_paid_till', APBCT_CRON_HANDLER__LICENSE_NOTICE, 86400, time() + 60);
+            } elseif ( isset($cron_option['notice_paid_till']['period']) && (int)$cron_option['notice_paid_till']['period'] !== 86400 ) {
+                $cron->updateTask(
+                    'notice_paid_till',
+                    APBCT_CRON_HANDLER__LICENSE_NOTICE,
+                    86400,
+                    $cron_option['notice_paid_till']['next_call'],
+                    isset($cron_option['notice_paid_till']['params']) ? $cron_option['notice_paid_till']['params'] : array()
+                );
+            }
+            $tasks_to_run = $cron->checkTasks(); // Check for current tasks. Drop tasks inner counters.
+        } catch ( \XF\Db\Exception $e ) {
+            if ( !in_array((int)$e->getCode(), array(self::MYSQL_ER_LOCK_WAIT_TIMEOUT, self::MYSQL_ER_LOCK_DEADLOCK), true) ) {
+                throw $e;
+            }
+            // Cron state rows are locked by another process: the next request will retry.
+            return;
+        } finally {
+            self::setDbLockWaitTimeout($default_lock_wait_timeout);
         }
-        $tasks_to_run = $cron->checkTasks(); // Check for current tasks. Drop tasks inner counters.
 
         if (
             !empty($tasks_to_run) && // There is tasks to run
