@@ -14,9 +14,15 @@ class Option extends \XF\Repository\Option
 {
     public function updateOptions(array $values)
     {
-        parent::updateOptions($values);
+        $result = parent::updateOptions($values);
+
+        // XF calls updateOptions() for any option group, styles, languages, PWA etc.
+        if ( !array_key_exists('ct_apikey', $values) ) {
+            return $result;
+        }
+
         $plugin_version = $this->app()->addOnManager()->getById('CleanTalk')->getJsonVersion();
-        $ct_access_key = isset($values['ct_apikey']) ? $values['ct_apikey'] : '';
+        $ct_access_key = $values['ct_apikey'];
         if ( $this->checkAccessKey($ct_access_key) ) {
             $this->sendEmptyFeedback($ct_access_key, 'xenforo2-' . $plugin_version['version_id']);
 
@@ -25,6 +31,8 @@ class Option extends \XF\Repository\Option
                 CleantalkFuncs::sfwSendLogs($ct_access_key);
             }
         }
+
+        return $result;
     }
 
     /**

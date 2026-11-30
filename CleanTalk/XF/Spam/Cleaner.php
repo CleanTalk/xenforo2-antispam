@@ -77,7 +77,15 @@ class Cleaner extends XFCP_Cleaner
                 $hashes_str .= $hash . ':0;';
             }
 
-            $this->ctSendFeedback($hashes_str);
+            if ( \XF::db()->inTransaction() ) {
+                // XF writes the spam cleaner log inside the open cleanup transaction:
+                // do not hold its row locks during the API call.
+                \XF::runLater(function () use ($hashes_str) {
+                    $this->ctSendFeedback($hashes_str);
+                });
+            } else {
+                $this->ctSendFeedback($hashes_str);
+            }
         }
     }
 
