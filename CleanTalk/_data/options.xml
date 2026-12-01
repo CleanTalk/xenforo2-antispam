@@ -33,6 +33,36 @@
     </edit_format_params>
     <relation group_id="cleantalk" display_order="5"/>
   </option>
+  <option option_id="ct_action_email" edit_format="select" data_type="string" advanced="0">
+    <default_value>default</default_value>
+    <edit_format_params>
+      default={{ phrase('cleantalk_action_default') }}
+      reject={{ phrase('cleantalk_action_reject') }}
+      moderate={{ phrase('cleantalk_action_moderate') }}
+      allow={{ phrase('cleantalk_action_allow') }}
+    </edit_format_params>
+    <relation group_id="cleantalk" display_order="6"/>
+  </option>
+  <option option_id="ct_action_ip" edit_format="select" data_type="string" advanced="0">
+    <default_value>default</default_value>
+    <edit_format_params>
+      default={{ phrase('cleantalk_action_default') }}
+      reject={{ phrase('cleantalk_action_reject') }}
+      moderate={{ phrase('cleantalk_action_moderate') }}
+      allow={{ phrase('cleantalk_action_allow') }}
+    </edit_format_params>
+    <relation group_id="cleantalk" display_order="7"/>
+  </option>
+  <option option_id="ct_action_ip_unlisted" edit_format="select" data_type="string" advanced="0">
+    <default_value>default</default_value>
+    <edit_format_params>
+      default={{ phrase('cleantalk_action_default') }}
+      reject={{ phrase('cleantalk_action_reject') }}
+      moderate={{ phrase('cleantalk_action_moderate') }}
+      allow={{ phrase('cleantalk_action_allow') }}
+    </edit_format_params>
+    <relation group_id="cleantalk" display_order="8"/>
+  </option>
   <option option_id="ct_bot_detector" edit_format="onoff" data_type="boolean" advanced="0">
     <default_value>1</default_value>
     <relation group_id="cleantalk" display_order="4"/>

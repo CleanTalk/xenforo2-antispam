@@ -14,9 +14,33 @@ class Option extends \XF\Repository\Option
 {
     public function updateOptions(array $values)
     {
+        // XenForo lists every option in the group but only posts inputs it
+        // rendered. A missing input arrives as false; never let that blank a
+        // working key.
+        if (
+            array_key_exists('ct_apikey', $values)
+            && $values['ct_apikey'] === false
+            && trim((string) $this->app()->options()->ct_apikey) !== ''
+        ) {
+            unset($values['ct_apikey']);
+        }
+
         parent::updateOptions($values);
+
+        if ( !array_key_exists('ct_apikey', $values) ) {
+            // Another options group was saved. Treating that as "key is empty"
+            // used to set an "Access key is not set" error and clear the license
+            // banner even though the key was still stored.
+            $error = (string) $this->app()->options()->ct_apikey_error;
+            if ( $error === 'Access key is not set.' && trim((string) $this->app()->options()->ct_apikey) !== '' ) {
+                parent::updateOption('ct_apikey_error', '');
+            }
+
+            return;
+        }
+
         $plugin_version = $this->app()->addOnManager()->getById('CleanTalk')->getJsonVersion();
-        $ct_access_key = isset($values['ct_apikey']) ? $values['ct_apikey'] : '';
+        $ct_access_key = (string) $values['ct_apikey'];
         if ( $this->checkAccessKey($ct_access_key) ) {
             $this->sendEmptyFeedback($ct_access_key, 'xenforo2-' . $plugin_version['version_id']);
 
