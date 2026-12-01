@@ -7,6 +7,7 @@ require_once \XF::getRootDirectory() . '/src/addons/CleanTalk/lib/autoload.php';
 use Cleantalk\Common\Antispam\Cleantalk;
 use Cleantalk\Common\Antispam\CleantalkRequest;
 use Cleantalk\Common\Helper\Helper as CleantalkHelper;
+use CleanTalk\Spam\MatchDetails;
 
 class CleanTalkUser extends \XF\Spam\Checker\AbstractProvider implements \XF\Spam\Checker\UserCheckerInterface
 {
@@ -22,21 +23,28 @@ class CleanTalkUser extends \XF\Spam\Checker\AbstractProvider implements \XF\Spa
         try {
             $isSpam = $this->isSpam($user, $extraParams);
             if ( isset($isSpam['decision']) ) {
-                switch ( $this->app->options->ct_block_type ) {
-                    case 'rejected':
-                        $decision = 'denied';
-                        break;
-                    case 'moderate':
-                        $decision = 'moderated';
-                        break;
-                    case 'automoderate':
-                        $decision = ($isSpam['stop_queue'] == 1) ? $decision = 'denied' : $decision = 'moderated';
-                        break;
+                $senderIp = isset($isSpam['ip']) ? $isSpam['ip'] : '';
+
+                $details = MatchDetails::fromResponse(isset($isSpam['response']) ? $isSpam['response'] : []);
+
+                if ( !$details['ip'] && !$details['email'] ) {
+                    $details = MatchDetails::fetch($this->getApiKey(), $senderIp, $user->email);
                 }
-                $ct_matches[] = "Reason: " . $isSpam['reason'];
-                $this->logDetail('cleantalk_matched_x', [
-                    'matches' => implode(', ', $ct_matches)
-                ]);
+
+                $reason = MatchDetails::reason($details);
+
+                $decision = $this->decide($reason, $isSpam);
+
+                if ( $details['ip'] || $details['email'] ) {
+                    $this->logDetail('cleantalk_match_details', [
+                        'details' => MatchDetails::summarise($details, $senderIp, $user->email),
+                    ]);
+                } else {
+                    $codes = !empty($isSpam['codes']) ? ' [' . implode(', ', $isSpam['codes']) . ']' : '';
+                    $this->logDetail('cleantalk_matched_x', [
+                        'matches' => 'Reason: ' . $isSpam['reason'] . $codes
+                    ]);
+                }
             }
         } catch ( \GuzzleHttp\Exception\RequestException $e ) {
             $this->app()->logException($e, false, 'CleanTalk error: ');
@@ -45,6 +53,44 @@ class CleanTalkUser extends \XF\Spam\Checker\AbstractProvider implements \XF\Spa
         }
 
         $this->logDecision($decision);
+    }
+
+    /**
+     * Admin choice per reason, falling back to the board-wide block type.
+     */
+    protected function decide($reason, array $isSpam)
+    {
+        $options = $this->app->options();
+
+        $map = [
+            'email' => 'ct_action_email',
+            'ip' => 'ct_action_ip',
+            'ip_unlisted' => 'ct_action_ip_unlisted',
+        ];
+
+        if ( $reason !== '' && isset($map[$reason]) ) {
+            $action = (string) $options->{$map[$reason]};
+            if ( $action === 'allow' ) {
+                return 'allowed';
+            }
+            if ( $action === 'moderate' ) {
+                return 'moderated';
+            }
+            if ( $action === 'reject' ) {
+                return 'denied';
+            }
+        }
+
+        switch ( $options->ct_block_type ) {
+            case 'rejected':
+                return 'denied';
+            case 'moderate':
+                return 'moderated';
+            case 'automoderate':
+                return !empty($isSpam['stop_queue']) ? 'denied' : 'moderated';
+        }
+
+        return 'allowed';
     }
 
     protected function isSpam(\XF\Entity\User $user, $extraParams)
@@ -105,6 +151,9 @@ class CleanTalkUser extends \XF\Spam\Checker\AbstractProvider implements \XF\Spa
                 $decision['decision'] = true;
                 $decision['stop_queue'] = $ct_result->stop_queue;
                 $decision['reason'] = $ct_result->comment;
+                $decision['ip'] = $ct_request->sender_ip;
+                $decision['codes'] = $ct_result->codes;
+                $decision['response'] = get_object_vars($ct_result);
             }
         }
 

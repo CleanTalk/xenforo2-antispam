@@ -22,4 +22,15 @@
   <phrase title="option_explain.ct_sfw" version_id="16" version_string="1.6"><![CDATA[This option allows to filter spam bots before they access website. Also reduces CPU usage on hosting server and accelerates pages load time]]></phrase>
   <phrase title="option_group.cleantalk" version_id="10" version_string="1.0"><![CDATA[Antispam by CleanTalk]]></phrase>
   <phrase title="option_group_description.cleantalk" version_id="10" version_string="1.0"><![CDATA[]]></phrase>
+  <phrase title="cleantalk_action_default" version_id="321" version_string="3.2.1"><![CDATA[Use the CleanTalk block type above]]></phrase>
+  <phrase title="cleantalk_action_reject" version_id="321" version_string="3.2.1"><![CDATA[Reject the registration]]></phrase>
+  <phrase title="cleantalk_action_moderate" version_id="321" version_string="3.2.1"><![CDATA[Send the registration to the approval queue]]></phrase>
+  <phrase title="cleantalk_action_allow" version_id="321" version_string="3.2.1"><![CDATA[Allow the registration]]></phrase>
+  <phrase title="cleantalk_match_details" version_id="321" version_string="3.2.1"><![CDATA[CleanTalk: {details}]]></phrase>
+  <phrase title="option.ct_action_email" version_id="321" version_string="3.2.1"><![CDATA[When the email address is listed]]></phrase>
+  <phrase title="option_explain.ct_action_email" version_id="321" version_string="3.2.1"><![CDATA[Action when CleanTalk's block list shows the registration email address (not just the IP). A listed email is the strongest signal, because it follows the address rather than the connection.]]></phrase>
+  <phrase title="option.ct_action_ip" version_id="321" version_string="3.2.1"><![CDATA[When the IP address is listed now]]></phrase>
+  <phrase title="option_explain.ct_action_ip" version_id="321" version_string="3.2.1"><![CDATA[Action when the IP address is currently on CleanTalk's block list.]]></phrase>
+  <phrase title="option.ct_action_ip_unlisted" version_id="321" version_string="3.2.1"><![CDATA[When the IP is a Tor/VPN/hosting address that is not listed now]]></phrase>
+  <phrase title="option_explain.ct_action_ip_unlisted" version_id="321" version_string="3.2.1"><![CDATA[Action when the connection comes from a Tor exit node, VPN, hosting provider or a high-spam ISP network, but the address is not on the block list right now. This is the case where the person may be entirely genuine: many members use a VPN or Tor for privacy. Allowing is often reasonable here.]]></phrase>
 </phrases>
