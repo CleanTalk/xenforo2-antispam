@@ -87,7 +87,8 @@
   "src/addons/CleanTalk/_data/style_properties.xml": "8b8690a8512f01f219dd2da76e3d0c5f62afc1f317b87794a7331c859c36a7a8",
   "src/addons/CleanTalk/_data/style_property_groups.xml": "68e1879cb3846c42d978487aa8d5145ff3335fc39e58016878824d5cf3fd684c",
   "src/addons/CleanTalk/_data/templates.xml": "95d4b078b90e74e773cef6695ef94c742e74b8d62e6798738f11f0215a58faee",
-  "src/addons/CleanTalk/_data/template_modifications.xml": "3b54b7df00a6a4a18c5e012b6e2588e35c23aaa13a5fc227f08646a97590d778",
+  "src/addons/CleanTalk/_data/template_modifications.xml": "fa4e4c99c313d416d1b4f43c5edf47604e3c2e72813b36e2f9d8d6c117d33101",
   "src/addons/CleanTalk/_data/widget_definitions.xml": "37e46965256430f24004c2e7f08ba08f9b0d1cbcc4d70e84b3f4e3ffb713e64b",
-  "src/addons/CleanTalk/_data/widget_positions.xml": "a29cee66134f6bc5d75ed9df1eef21096c24401915c5b5c774389c3d7bb2d5b3"
+  "src/addons/CleanTalk/_data/widget_positions.xml": "a29cee66134f6bc5d75ed9df1eef21096c24401915c5b5c774389c3d7bb2d5b3",
+  "js/cleantalk/approval-queue-bulk.js": "815fb3e5b2f9241673b62d5f9e27df90903a0d6dbbebcf1d892b7c845dd3d517"
 }
