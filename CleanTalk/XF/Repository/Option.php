@@ -14,9 +14,23 @@ class Option extends \XF\Repository\Option
 {
     public function updateOptions(array $values)
     {
+        $hasApiKey = array_key_exists('ct_apikey', $values);
+        if ( $hasApiKey && $values['ct_apikey'] === false ) {
+            // An explicitly submitted empty value must be saved so an
+            // administrator can clear the key.
+            $values['ct_apikey'] = '';
+        }
+
         parent::updateOptions($values);
+
+        if ( !$hasApiKey ) {
+            // The key input was not part of this options group. Keep the old
+            // value and do not run key validation or license-notice updates.
+            return;
+        }
+
         $plugin_version = $this->app()->addOnManager()->getById('CleanTalk')->getJsonVersion();
-        $ct_access_key = isset($values['ct_apikey']) ? $values['ct_apikey'] : '';
+        $ct_access_key = (string) $values['ct_apikey'];
         if ( $this->checkAccessKey($ct_access_key) ) {
             $this->sendEmptyFeedback($ct_access_key, 'xenforo2-' . $plugin_version['version_id']);
 
@@ -25,6 +39,29 @@ class Option extends \XF\Repository\Option
                 CleantalkFuncs::sfwSendLogs($ct_access_key);
             }
         }
+    }
+
+    /**
+     * Rebuild the option cache without replacing the container's options
+     * object. A deferred rebuild can run while a template render still holds
+     * the container lock; assigning $this->app()->options then throws
+     * "Cannot modify container while locked". Updating the existing Options
+     * object in place keeps the same data without touching the container.
+     */
+    public function rebuildOptionCache()
+    {
+        $cache = $this->getOptionCacheData();
+        \XF::registry()->set('options', $cache);
+
+        $options = $this->app()->options();
+        // XenForo 2.3 returns XF\Options (extends ArrayObject); XenForo 2.2
+        // returns a plain ArrayObject. Update whichever object is already
+        // attached to the app instead of replacing the container property.
+        if ( $options instanceof \ArrayObject ) {
+            $options->exchangeArray($cache);
+        }
+
+        return $cache;
     }
 
     /**
