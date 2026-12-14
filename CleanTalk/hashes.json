@@ -44,7 +44,7 @@
   "src/addons/CleanTalk/lib/Cleantalk/Common/Variables/Request.php": "c5ad3ded36b200d2f1a2847c8b2d9f74983f46923290f954ace4a57d762c94a1",
   "src/addons/CleanTalk/lib/Cleantalk/Common/Variables/Server.php": "3c530224d1b93a36a9b512b947ad7a6c701359b8aa355f1c6b8777eadbdc556b",
   "src/addons/CleanTalk/lib/Cleantalk/Common/Variables/ServerVariables.php": "8ef6800078f7137ce7beacf76aa8cea2e1547cc11a6386eec23c0c80397d074f",
-  "src/addons/CleanTalk/lib/Cleantalk/Custom/Cron/Cron.php": "7517c6e636972c3877af7870f7b3336cf02fab0a6996f67947201e389e3be36b",
+  "src/addons/CleanTalk/lib/Cleantalk/Custom/Cron/Cron.php": "09bb06246a0dcd91013a6cf2d749e9059b1f801f1e083712898904fd8cd91e5b",
   "src/addons/CleanTalk/lib/Cleantalk/Custom/Db/Db.php": "57a79885af430b9b316103b0245398aa44a38ae9f53d5b2de8fe5b40a204562e",
   "src/addons/CleanTalk/lib/Cleantalk/Custom/Funcs.php": "d49d7924414a551705e37de418546cb20a8bb63d41153d49466c012182f906d6",
   "src/addons/CleanTalk/lib/Cleantalk/Custom/LicenseBanner.php": "306430bff0732af449463f21e9f9d9bfda930eff3b465aea80a4b662aa82b78f",
