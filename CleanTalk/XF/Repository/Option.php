@@ -42,29 +42,6 @@ class Option extends \XF\Repository\Option
     }
 
     /**
-     * Rebuild the option cache without replacing the container's options
-     * object. A deferred rebuild can run while a template render still holds
-     * the container lock; assigning $this->app()->options then throws
-     * "Cannot modify container while locked". Updating the existing Options
-     * object in place keeps the same data without touching the container.
-     */
-    public function rebuildOptionCache()
-    {
-        $cache = $this->getOptionCacheData();
-        \XF::registry()->set('options', $cache);
-
-        $options = $this->app()->options();
-        // XenForo 2.3 returns XF\Options (extends ArrayObject); XenForo 2.2
-        // returns a plain ArrayObject. Update whichever object is already
-        // attached to the app instead of replacing the container property.
-        if ( $options instanceof \ArrayObject ) {
-            $options->exchangeArray($cache);
-        }
-
-        return $cache;
-    }
-
-    /**
      * Check the key and set an error on options if is incorrect.
      * @param $ct_access_key
      * @return bool

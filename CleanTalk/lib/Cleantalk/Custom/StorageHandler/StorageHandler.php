@@ -29,16 +29,21 @@ class StorageHandler implements \Cleantalk\Common\StorageHandler\StorageHandler
             }
         }
 
-        try {
-            $saving_result = \Cleantalk\Custom\Funcs::getXF()->repository('XF:Option')->updateOption($setting_name, $setting_value);
-
-            \Cleantalk\Custom\Funcs::getXF()->repository('XF:Option')->rebuildOptionCache();
-        } catch ( \Throwable $e ) {
-            \XF::logException($e, false, 'CleanTalk storage save failed: ');
-            return false;
+        // Runtime state must not schedule a rebuild of XenForo's global options cache.
+        $updated = \XF::db()->update(
+            'xf_option',
+            array('option_value' => $setting_value),
+            'option_id = ?',
+            $setting_name
+        );
+        if ( !$updated && \XF::db()->fetchOne(
+            'SELECT option_id FROM xf_option WHERE option_id = ?',
+            $setting_name
+        ) === false ) {
+            throw new \InvalidArgumentException("Unknown option $setting_name");
         }
 
-        return $saving_result;
+        return true;
     }
 
     public static function getUpdatingFolder()
