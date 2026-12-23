@@ -1,2 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<template_modifications/>
+<template_modifications>
+  <modification type="public" template="approval_queue" modification_key="cleantalk_approval_queue_bulk" description="Load the CleanTalk bulk selection and action bar on the moderator approval queue" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:js src="xf/approval_queue.js" />]]></find>
+    <replace><![CDATA[<xf:js src="xf/approval_queue.js" />
+<xf:js src="cleantalk/approval-queue-bulk.js" />]]></replace>
+  </modification>
+</template_modifications>
