@@ -14,15 +14,23 @@ class Option extends \XF\Repository\Option
 {
     public function updateOptions(array $values)
     {
+        $hasApiKey = array_key_exists('ct_apikey', $values);
+        if ( $hasApiKey && $values['ct_apikey'] === false ) {
+            // An explicitly submitted empty value must be saved so an
+            // administrator can clear the key.
+            $values['ct_apikey'] = '';
+        }
+
         $result = parent::updateOptions($values);
 
-        // XF calls updateOptions() for any option group, styles, languages, PWA etc.
-        if ( !array_key_exists('ct_apikey', $values) ) {
+        if ( !$hasApiKey ) {
+            // XF calls updateOptions() for any option group, styles, languages, PWA etc.
+            // Keep the old key and do not run key validation or license-notice updates.
             return $result;
         }
 
         $plugin_version = $this->app()->addOnManager()->getById('CleanTalk')->getJsonVersion();
-        $ct_access_key = $values['ct_apikey'];
+        $ct_access_key = (string) $values['ct_apikey'];
         if ( $this->checkAccessKey($ct_access_key) ) {
             $this->sendEmptyFeedback($ct_access_key, 'xenforo2-' . $plugin_version['version_id']);
 
