@@ -21,12 +21,12 @@ class Option extends \XF\Repository\Option
             $values['ct_apikey'] = '';
         }
 
-        parent::updateOptions($values);
+        $result = parent::updateOptions($values);
 
         if ( !$hasApiKey ) {
-            // The key input was not part of this options group. Keep the old
-            // value and do not run key validation or license-notice updates.
-            return;
+            // XF calls updateOptions() for any option group, styles, languages, PWA etc.
+            // Keep the old key and do not run key validation or license-notice updates.
+            return $result;
         }
 
         $plugin_version = $this->app()->addOnManager()->getById('CleanTalk')->getJsonVersion();
@@ -39,6 +39,8 @@ class Option extends \XF\Repository\Option
                 CleantalkFuncs::sfwSendLogs($ct_access_key);
             }
         }
+
+        return $result;
     }
 
     /**
